@@ -102,10 +102,6 @@ cleanup() {
   fi
 }
 
-trap cleanup EXIT
-trap 'cleanup; exit "$EXIT_OK"' INT
-trap 'cleanup; exit "$EXIT_OK"' TERM
-
 ensure_runtime_user_exists() {
   local user_name="syncuser"
   local group_name="syncgroup"
@@ -513,6 +509,9 @@ sync_cycle() {
 main() {
   switch_to_runtime_user_if_needed "$@"
   acquire_sync_lock
+  trap cleanup EXIT
+  trap 'cleanup; exit "$EXIT_OK"' INT
+  trap 'cleanup; exit "$EXIT_OK"' TERM
   validate_config
   validate_sync_runtime
   load_password
